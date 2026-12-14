@@ -9,10 +9,10 @@ const js=require('esbuild').buildSync({
  legalComments:'inline'
 }).outputFiles[0].text
 const css=fs.readFileSync('app/style.css','utf8').split('\n').slice(1).join('\n')
-const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>محقّق البيانات</title>
+const html=`<!doctype html><html lang="ar" dir="rtl" translate="no"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>محقّق البيانات</title>
 <style>*{box-sizing:border-box}body{margin:0}button{background:none;color:inherit;border:none}table{border-collapse:collapse}h2{line-height:1.2}a{text-decoration:none;color:white}
 .flex{display:flex;gap:20px;align-items:baseline}.primary{color:white}button{min-height:44px}input,select{color:white;font-size:16px}label{display:block}
 ${css}</style><div id="root"></div><script>${js.replace(/<\/script/gi,'<\\/script')}</script></html>`
 fs.mkdirSync('../../demo',{recursive:true})
-fs.writeFileSync('../../demo/index.html',html)
+for(const page of ['index.html','ar.html'])fs.writeFileSync('../../demo/'+page,html)
 JS

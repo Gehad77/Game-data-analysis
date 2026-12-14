@@ -39,7 +39,15 @@ export function useLocale(){
 }
 export function Locale({children}:{children:ReactNode}){
  const [ar,set]=useState(true)
- useEffect(()=>{try{set(localStorage.getItem('detective.lang')!=='en')}catch{}},[])
+ useEffect(()=>{
+  const url=new URL(window.location.href)
+  const requested=url.searchParams.get('lang') ?? (url.pathname.endsWith('/ar.html')?'ar':null)
+  if(requested==='ar'||requested==='en'){
+   choose(requested==='ar')
+   return
+  }
+  try{set(localStorage.getItem('detective.lang')!=='en')}catch{}
+ },[])
  useEffect(()=>{
   document.documentElement.lang=ar?'ar':'en'
   document.documentElement.dir=ar?'rtl':'ltr'
@@ -47,6 +55,11 @@ export function Locale({children}:{children:ReactNode}){
  },[ar])
  function choose(value:boolean){
   set(value)
+  const url=new URL(window.location.href)
+  if(url.searchParams.has('lang')||url.pathname.endsWith('/ar.html')){
+   url.searchParams.set('lang',value?'ar':'en')
+   history.replaceState(history.state,'',url)
+  }
   try{localStorage.setItem('detective.lang',value?'ar':'en')}catch{}
  }
  return <Language.Provider value={ar}><div className="languages" role="group" aria-label={ar?'لغة القضية':'Case language'}>
