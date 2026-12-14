@@ -1,0 +1,11 @@
+{
+ "scenes":[
+ ["31 DEC 2025","Evergreen Medical Center","The hospital that never loses","After dark, the windows of Evergreen still burn bright. Founded in 2008, the hospital now employs 642 people across 24 departments."],
+ ["31 DEC 2025","Annual board meeting","Five years of growth","CEO Adam Morgan announces plans for another branch. Profits have risen for five consecutive years. Internal Audit Director Thomas Hayes tells the board the figures are reassuring."],
+ ["14 JAN 2026","External audit · Olivia Bennett","The impossible number","The bank needs a reconciliation before financing the expansion. I ran the numbers twice. A second auditor verified the gap independently. EGP 12,840,000 remains unexplained."],
+ ["15 JAN 2026","Emergency meeting · minutes","Six people in one room","Finance stands by its reports. Procurement denies responsibility. IT points to an old migration. The accounting supervisor looks uneasy. Internal Audit recommends an independent investigator."],
+ ["15 JAN 2026","Confidential · invitation","Your assignment","Detective, the board requests an independent review of our records from January 2021 through December 2025. Establish what happened before drawing conclusions about anyone involved."],
+ ["15 JAN 2026","Thomas Hayes · Internal Audit","Welcome, Detective","“Numbers do not lie, Detective. Sometimes we are simply looking at the wrong numbers.”"]
+ ],
+ "reports":[[2021,120000000,105000000,15000000],[2022,135000000,118000000,17000000],[2023,148000000,130000000,18000000],[2024,170000000,149000000,21000000],[2025,195000000,171000000,24000000]]
+}

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+umask 077
+if [ ! -f .env ]; then echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env; fi
+export UV_CACHE_DIR=/tmp/uv
+test -x .venv/bin/python || uv venv
+uv pip sync apps/api/requirements.txt
+docker compose up -d --wait
+.venv/bin/alembic upgrade head
+(cd apps/web && npm ci --cache /tmp/npm --no-audit)

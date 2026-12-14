@@ -1,0 +1,45 @@
+#!/bin/bash
+set -eu
+cd apps/web
+tmp=$(mktemp -d)
+node_modules/.bin/tsc --ignoreConfig app/hospital.tsx --jsx react-jsx --module commonjs --target es2020 --outDir "$tmp" --skipLibCheck
+NODE_PATH="$PWD/node_modules" node - "$tmp" <<'JS'
+const fs=require('fs'), React=require('react'), render=require('react-dom/server').renderToStaticMarkup
+const Hospital=require(process.argv[2]+'/hospital.js').default
+const {scenes,reports}=require('../../cases/case-001/public/opening.json')
+const css=fs.readFileSync('app/style.css','utf8').split('\n').slice(1).join('\n')
+const html=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Detective · The Silent Millions</title>
+<style>*{box-sizing:border-box}body{margin:0}button{background:none;color:inherit;border:none}table{border-collapse:collapse}h2{line-height:1.15}h1{margin:0}a{text-decoration:none;color:white}
+${css}
+main{max-width:920px;padding:5vh 0}.primary{color:white}nav{gap:12px}.sheet{padding:24px}button{min-height:44px}input,select{color:white;font-size:16px}small{display:block}label{display:block}#result{color:#b99cff}</style>
+<header><nav><b>DATA DETECTIVE</b><small>CASE_001 · DEMO</small><button onclick="show(0)">Replay</button></nav></header>
+<main><div class="document"><div id="scene"></div><div class="sheet" id="review" hidden>
+<small>01 / FINANCIAL REVIEW</small><h2>Understand the Hospital</h2>
+<p>Evergreen reports five profitable years. Does that explain the EGP 12,840,000 discrepancy?</p>
+<div class="ledger"><table><caption>FIN-01 · Annual reports · EGP</caption><thead><tr><th>Year</th><th>Revenue</th><th>Expenses</th><th>Profit</th></tr></thead><tbody>
+${reports.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(i?v.toLocaleString('en-US'):v)+'</td>').join('')+'</tr>').join('')}
+</tbody></table></div>
+<form class="finding"><label>Total reported profit over five years (EGP)<input id="sum" required inputmode="numeric" pattern="[0-9,]+"></label>
+<label>What do the figures establish?<select required id="reason"><option value="">Select a conclusion</option><option>Misconduct is proven</option><option>Independent records are still needed</option><option>The discrepancy is resolved</option></select></label>
+<button class="primary">Check finding</button><p id="result" role="status"></p></form></div></div></main>
+<script>
+const scenes=${JSON.stringify(scenes)}, art=${JSON.stringify(render(React.createElement(Hospital,{shot:0})))}
+function show(i){
+ const box=document.querySelector('#scene')
+ document.querySelector('#review').hidden=i!==6
+ box.innerHTML=''
+ if(i===6)return
+ const [date,source,title,story]=scenes[i]
+ box.innerHTML=art+'<div class="sheet"><small>'+date+' · '+(i+1)+' / 6</small><h2>'+(i?title:'The Silent Millions')+'</h2><strong>'+source+'</strong><p>'+story+'</p><button class="primary" onclick="show('+(i+1)+')">'+(i===5?'Open investigation':i?'Continue':'Start investigation')+' →</button> <button onclick="show(6)">Skip intro</button></div>'
+}
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ const total=Array.from(document.querySelectorAll('tbody tr')).reduce((a,r)=>a+Number(r.cells[3].textContent.replaceAll(',','')),0)
+ const correct=Number(document.querySelector('#sum').value.replaceAll(',',''))===total
+ document.querySelector('#result').textContent=!correct?'Check all five years of reported profits.':document.querySelector('#reason').selectedIndex!==2?'Consider what the summaries can prove on their own.':'First review complete. The gap remains unexplained. End of demo.'
+}
+show(0)
+</script></html>`
+fs.mkdirSync('../../demo',{recursive:true})
+fs.writeFileSync('../../demo/index.html',html)
+JS

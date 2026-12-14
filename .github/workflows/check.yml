@@ -1,0 +1,17 @@
+name: Phase one checks
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: scripts/setup
+      - run: .venv/bin/alembic check
+      - run: .venv/bin/python -m pytest -q
+      - run: npm --prefix apps/web run build
