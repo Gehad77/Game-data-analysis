@@ -179,3 +179,46 @@ def submit_financial_review(body: Finding, user: User = Depends(current),
     progress.completed = max(progress.completed, 1)
     db.commit()
     return {"accepted": True, "feedback": "Finding saved. The annual totals balance, but the discrepancy remains unexplained."}
+
+
+review = json.loads(Path("cases/case-001/public/review.json").read_text())
+
+
+class Analysis(BaseModel):
+    values: list[int] = Field(min_length=2, max_length=5)
+    conclusion: str = Field(max_length=32)
+
+
+def review_access(number, user, db, lock=False):
+    if number not in (2, 3, 4):
+        raise HTTPException(404, "Unknown mission")
+    progress = db.get(Progress, (user.id, case["id"]), with_for_update=lock)
+    if progress.completed < number-1:
+        raise HTTPException(403, "Locked")
+    return progress
+
+
+@app.get("/api/v1/missions/CASE_001_0{number}")
+def review_data(number: int, user: User = Depends(current), db: Session = Depends(database)):
+    review_access(number, user, db)
+    names = ["raw"] if number == 2 else ["ledger","bank"]
+    return {name: review[name] for name in names}
+
+
+@app.post("/api/v1/missions/CASE_001_0{number}/submit")
+def review_submit(number: int, body: Analysis, user: User = Depends(current),
+                  db: Session = Depends(database)):
+    progress = review_access(number, user, db, True)
+    raw = review["raw"]
+    bank = {row["ref"]: row["confirmed"] for row in review["bank"]}
+    gaps = [(int(row["posted"][:4]), row["amount"]-bank[row["ref"]]) for row in review["ledger"]]
+    expected, interpretation = {
+        2: ([len({r["ref"].strip().upper() for r in raw}), sum(not r["note"] for r in raw)], "retain"),
+        3: ([sum(d != 0 for _,d in gaps), sum(d for _,d in gaps)], "verify"),
+        4: ([sum(d for y,d in gaps if y == year) for year in range(2021,2026)], "earlier")
+    }[number]
+    if body.values != expected or body.conclusion != interpretation:
+        return {"accepted":False}
+    progress.completed = max(progress.completed, number)
+    db.commit()
+    return {"accepted":True}

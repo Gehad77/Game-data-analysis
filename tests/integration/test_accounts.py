@@ -68,6 +68,24 @@ def test_first_finding():
         for _ in range(2):
             assert client.post(submit, json={"profit":total, "interpretation":"independent"}).json()["accepted"]
         assert client.get(base+"me").json()["completed"] == 1
+        route = "/api/v1/missions/CASE_001_0"
+        assert client.get(route+"3").status_code == 403
+        assert client.post(route+"4/submit",json={"values":[0,0],"conclusion":"earlier"}).status_code == 403
+        raw = client.get(route+"2").json()
+        assert list(raw)==["raw"]
+        values=[len(set(r["ref"].upper().strip() for r in raw["raw"])),sum(r["note"] is None for r in raw["raw"])]
+        assert not client.post(route+"2/submit",json={"values":values,"conclusion":"drop"}).json()["accepted"]
+        assert client.post(route+"2/submit",json={"values":values,"conclusion":"retain"}).json()["accepted"]
+        data=client.get(route+"3").json()
+        assert len(data["ledger"])==values[0]
+        bank={r["ref"]:r["confirmed"] for r in data["bank"]}
+        gaps=[(r["posted"][:4],r["amount"]-bank[r["ref"]]) for r in data["ledger"]]
+        values=[sum(bool(g) for _,g in gaps),sum(g for _,g in gaps)]
+        assert values[1]==12840000
+        assert client.post(route+"3/submit",json={"values":values,"conclusion":"verify"}).json()["accepted"]
+        years=[sum(g for y,g in gaps if y==str(year)) for year in range(2021,2026)]
+        assert client.post(route+"4/submit",json={"values":years,"conclusion":"earlier"}).json()["accepted"]
+        assert client.get(base+"me").json()["completed"] == 4
     finally:
         with Session(engine) as db:
             db.execute(delete(Progress).where(Progress.player.in_(select(User.id).where(User.email == email))))

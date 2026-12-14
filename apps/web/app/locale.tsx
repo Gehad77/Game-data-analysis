@@ -29,7 +29,7 @@ const labels:Record<string,string>={
  "Consider what an annual summary can establish without underlying records.":"فكّر فيما يمكن إثباته من الملخّص السنوي وحده دون السجلات الأصلية.",
  "Finding saved. The annual totals balance, but the discrepancy remains unexplained.":"تم حفظ النتيجة. المجاميع السنوية متّسقة، لكن الفارق المالي ما زال بلا تفسير.",
  "Unable to open case. Please sign in again.":"تعذّر فتح القضية. سجّل الدخول مجدداً.","Opening case…":"جارٍ فتح القضية…",
- "Demo":"نسخة تجريبية","First review complete. The gap remains unexplained. End of demo.":"اكتملت المراجعة الأولى. ما زال الفارق بلا تفسير. هنا تنتهي النسخة التجريبية.",
+ "Demo":"نسخة تجريبية","First review complete. Compare the original export.":"اكتملت المراجعة الأولى. راجع ملف التصدير الأصلي.",
  "Enter a valid amount and choose a conclusion.":"أدخل مبلغاً صحيحاً واختر استنتاجاً."
 }
 const Language=createContext(true)

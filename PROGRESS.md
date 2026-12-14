@@ -19,3 +19,6 @@ Two API tests passed, production build passed, Chromium registration through fir
 
 ## Arabic and English
 Arabic is the default. The language buttons switch the UI and case together and store the choice in the browser. The static demo now builds the same investigation component with scripts/demo. Run python3 tests/e2e/languages.py to check switching, RTL, Arabic amounts and mobile layout. Disabled unused setup-uv post-run caching after its failure on GitHub.
+
+## Missions 2–4 · practice release
+Added services/data-generator/review.py, shared lab and review components, SQL worker, authenticated mission routes and browser-local demo progress. Added hints, previews, CSV downloads, annual chart and tests. Checked annual totals, access order, rejected findings, SQL-derived submissions, phone layout, language switching and reload. The 24-row raw training export is illustrative. It does not cover the full case generator, isolated PostgreSQL SQL service, Python notebooks or subsequent chapters. The static edition checks public practice answers locally. The API enforces separate authenticated progression.

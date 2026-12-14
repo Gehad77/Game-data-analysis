@@ -64,3 +64,22 @@ th{background:#0b0f17;color:#bcc5d6}
 [dir=rtl] .brand{font-size:17px}
 .finding select{max-width:100%}
 @media(max-width:500px){.finding{padding:12px}.finding select{font-size:13px}.sheet{padding:14px}.rail{gap:8px}.brand svg{width:23px}}
+.lab{background:#0b101c;border:1px solid #364459;border-radius:12px;margin:22px 0;padding:16px}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.tools button,.hint{border:1px solid #56467b;padding:10px;border-radius:8px}
+.tools button[aria-pressed=true]{background:#422f77}
+.tools a,.hint{color:#c4acff}
+.lab summary{cursor:pointer;color:#bdcbe0;overflow-wrap:anywhere}
+.lab textarea{width:100%;background:#111827;color:#adf4df;display:block;padding:14px;font:15px/1.7 monospace;min-height:130px;border:1px solid #364459;border-radius:8px;margin-top:18px}
+.lab .primary{margin:12px 0}
+.lab td{white-space:pre}
+.lab .ledger{max-height:300px}
+.lab th{position:sticky;top:0}
+.lab p{overflow-wrap:anywhere}
+.rail button:disabled{opacity:.52;cursor:default}
+.rail button[aria-current=true]{color:#c6aaff}
+.desk .document{min-width:0}
+@media(max-width:900px){.desk .rail progress{display:block;width:100%;height:8px;margin:4px 0}}
+.trend{margin-top:20px}
+.trend div{display:grid;grid-template-columns:4ch 1fr 10ch;gap:12px;align-items:center;margin:9px 0;font-variant-numeric:tabular-nums}
+.trend i{height:12px;border-radius:3px;background:linear-gradient(90deg,#6542ba,#b69cff)}

@@ -21,11 +21,12 @@ with sync_playwright() as api:
     assert page.locator("html").get_attribute("dir") == "rtl"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.get_by_text("إرسال النتيجة").click()
-    page.get_by_text("هنا تنتهي", exact=False).wait_for()
+    page.get_by_text("اكتملت المراجعة", exact=False).wait_for()
     page.get_by_text("English", exact=True).click()
     page.route("http://localhost/ar.html*", lambda route: route.fulfill(
         content_type="text/html", body=Path("demo/ar.html").read_text()))
     page.goto("http://localhost/ar.html")
+    page.get_by_text("إعادة المقدّمة").click()
     page.get_by_text("الملايين الصامتة").wait_for()
     assert page.evaluate("localStorage.getItem('detective.lang')") == "ar"
     for _ in range(6):
@@ -35,5 +36,5 @@ with sync_playwright() as api:
     page.get_by_text("تعرّف على المستشفى").wait_for()
     page.get_by_text("English", exact=True).click()
     page.reload()
-    page.get_by_text("Skip intro").wait_for()
+    page.get_by_text("Annual reports",exact=True).wait_for()
     browser.close()
