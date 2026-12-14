@@ -7,6 +7,7 @@ with sync_playwright() as playwright:
     page = browser.new_page(base_url="http://localhost:3000")
     page.set_default_timeout(20000)
     page.goto("/")
+    page.get_by_role("button", name="English").click()
     page.get_by_text("Start investigation").click()
     email = f"{uuid4()}@example.org"
     password = uuid4().hex

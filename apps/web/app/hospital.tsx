@@ -1,5 +1,5 @@
-export default function Hospital({shot}:{shot:number}){
- return <svg className="hospital" viewBox="0 0 900 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Evergreen Medical Center at night">
+export default function Hospital({shot,ar}:{shot:number,ar:boolean}){
+ return <svg className="hospital" viewBox="0 0 900 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label={ar?"مركز إيفرغرين الطبي ليلاً":"Evergreen Medical Center at night"}>
  <defs>
  <linearGradient id="sky" x2="0" y2="1"><stop stopColor="#101833"/><stop offset=".75" stopColor="#786096"/><stop offset="1" stopColor="#e69689"/></linearGradient>
  <radialGradient id="light"><stop stopColor="#ffd7aa" stopOpacity=".65"/><stop offset="1" stopColor="#ff9988" stopOpacity="0"/></radialGradient>
@@ -17,7 +17,7 @@ export default function Hospital({shot}:{shot:number}){
  {Array.from({length:w},(_,k)=><rect key={k} x={10+k*29} y="7" width="23" height="16" fill={['#ffda9a','#23334a','#152138','#455b7c','#283751','#97bad0','#26334a'][(k*k+j*3+j*k+x)%7]}/>)}
  </g>)}</g>)}
  <rect x="302" y="17" width="228" height="31" fill="#141a2a"/>
- <text x="416" y="39" textAnchor="middle" fill="#dedfff" fontSize="18" letterSpacing="4">EVERGREEN</text>
+ <text x="416" y="39" textAnchor="middle" fill="#dedfff" fontSize="18" letterSpacing="4" direction={ar?"rtl":"ltr"}>{ar?"إيفرغرين":"EVERGREEN"}</text>
  <path d="M539 31h32m-16-16v32" stroke="#ff7384" strokeWidth="10"/>
  <rect y="300" width="900" height="110" fill="#101426"/>
  <rect x="328" y="250" width="185" height="53" fill="#ffd39c"/>

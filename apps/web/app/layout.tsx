@@ -1,5 +1,6 @@
+import {Locale} from "./locale"
 import "./style.css"
-export const metadata = {title:"Data Detective | Investigation Bureau"}
+export const metadata = {title:"محقق البيانات"}
 export default function Layout({children}:{children:React.ReactNode}){
-  return <html lang="en"><body>{children}</body></html>
+  return <html lang="ar" dir="rtl"><body><Locale>{children}</Locale></body></html>
 }

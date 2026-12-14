@@ -52,3 +52,15 @@ th{background:#0b0f17;color:#bcc5d6}
 @keyframes enter{from{opacity:.3;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.document{animation:none}}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr);padding:12px 0;gap:8px}.rail{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:4px}.rail progress{display:none}.rail h3{width:100%;margin:0}.rail a,.rail button{font-size:13px;margin:0;gap:4px}.rail svg{width:14px}.sheet h2{font-size:27px}}
+.languages{display:flex;justify-content:center;gap:6px;background:#0b0f17;padding:6px}
+.languages button{border:1px solid #484158;border-radius:8px;padding:8px 20px;min-height:44px;color:#bcc5d6}
+.languages button[aria-pressed=true]{background:#6532bc;color:white;border-color:#b99cff}
+[dir=rtl] body{font-family:Tahoma,Arial,sans-serif}
+[dir=rtl] :is(h1,h2,h3,small,.brand,caption,button,text){letter-spacing:normal;line-height:1.5}
+[dir=rtl] small{font:600 15px Tahoma,Arial,sans-serif}
+[dir=rtl] .sheet p{line-height:1.9;font-size:18px}
+[dir=rtl] .lucide-arrow-right{transform:scaleX(-1)}
+[dir=rtl] .rail h3{font-size:22px}
+[dir=rtl] .brand{font-size:17px}
+.finding select{max-width:100%}
+@media(max-width:500px){.finding{padding:12px}.finding select{font-size:13px}.sheet{padding:14px}.rail{gap:8px}.brand svg{width:23px}}
