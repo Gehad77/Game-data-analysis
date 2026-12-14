@@ -10,7 +10,14 @@ export type Schema = Record<
   string,
   { count: number; columns: { name: string; type: string; pk: number }[] }
 >;
+export const browserEdition = process.env.NEXT_PUBLIC_PAGES === "yes";
+let adapter:
+  ((path: string, method?: string, body?: object) => Promise<any>) | undefined;
+export function installBrowserStorage(handler: NonNullable<typeof adapter>) {
+  adapter = handler;
+}
 export async function api(path: string, method = "GET", body?: object) {
+  if (adapter) return adapter(path, method, body);
   const res = await fetch("/api/v1" + path, {
     method,
     headers: { "X-Detective": "1", "Content-Type": "application/json" },

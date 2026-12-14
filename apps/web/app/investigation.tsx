@@ -390,7 +390,7 @@ function Workspace({ mode, leave }: { mode: Mode; leave: () => void }) {
                       · {ar ? localSource : source}
                     </summary>
                     <p>{ar ? localBody : body}</p>
-                    {ar && <p dir="ltr">{body}</p>}
+                    {ar && localBody !== body && <p dir="ltr">{body}</p>}
                     <button
                       onClick={() => {
                         connect({ ...link, from: String(ref) });
@@ -531,11 +531,15 @@ function Workspace({ mode, leave }: { mode: Mode; leave: () => void }) {
                 cells={work.cells}
                 draft={work.report}
                 patch={(d) => patch({ report: { ...work.report, ...d } })}
-                last={state.last?.scores ? state.last : undefined}
+                last={
+                  state.last?.scores || state.last?.local
+                    ? state.last
+                    : undefined
+                }
                 finish={(r) =>
                   setState({
                     ...state,
-                    completed: r.accepted ? 10 : state.completed,
+                    completed: r.accepted || r.local ? 10 : state.completed,
                     last: r,
                   })
                 }

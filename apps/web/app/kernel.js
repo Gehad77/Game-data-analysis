@@ -1,7 +1,10 @@
 // A private MessagePort is the only path from the sandbox back to this page.
 export async function kernel(onResult, onFailure, signal) {
   const get = async (name) => {
-    const res = await fetch("/" + name, { credentials: "omit", signal });
+    const res = await fetch(
+      (process.env.NEXT_PUBLIC_PAGES === "yes" ? "./" : "/") + name,
+      { credentials: "omit", signal },
+    );
     if (!res.ok) throw Error(name);
     return res;
   };

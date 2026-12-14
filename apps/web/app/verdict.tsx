@@ -1,3 +1,4 @@
+import { browserEdition } from "./work-tools";
 import { useState } from "react";
 import { useLocale } from "./locale";
 import { api, refs, Draft } from "./work-tools";
@@ -47,6 +48,7 @@ const fields = [
 ];
 export type Result = {
   accepted: boolean;
+  local?: boolean;
   scores?: number[];
   score?: number;
   supports?: boolean;
@@ -158,13 +160,26 @@ export default function Verdict({
         disabled={busy || last?.accepted}
         onClick={submit}
       >
-        {ar ? "تقديم التقرير" : "Submit report"}
+        {browserEdition
+          ? ar
+            ? "حفظ وتنزيل التقرير"
+            : "Save and download report"
+          : ar
+            ? "تقديم التقرير"
+            : "Submit report"}
       </button>
       {error && (
         <p role="alert">
           {ar
             ? "راجع الحقول والمراجع والاستعلام. اكتب شرحاً وافياً."
             : "Check required fields, references, SQL and narrative detail."}
+        </p>
+      )}
+      {last?.local && (
+        <p role="status">
+          {ar
+            ? "تم حفظ التقرير محلياً دون تقييم رسمي."
+            : "Saved locally without official grading."}
         </p>
       )}
       {last?.scores && (

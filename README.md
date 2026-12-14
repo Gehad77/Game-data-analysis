@@ -7,7 +7,7 @@ Use Node 24, Python 3.12, uv, OpenSSL and Docker Compose v2. From the repository
     scripts/setup
     scripts/start
 
-Setup generates a random password in .env if absent. Keep it with the database volume. The script applies Alembic migrations and installs the Python notebook runtime from npm plus wheels verified against Pyodide's lock. API docs are on port 8000 at /docs. Stop the app with Ctrl+C and data services with docker compose stop.
+Setup generates a random password in .env if absent. Keep it with the database volume. The script applies Alembic migrations and installs the Python notebook runtime from npm plus wheels verified against Pyodide's lock. API docs are on port 8100 at /docs. Stop the app with Ctrl+C and data services with docker compose stop.
 
 ## Private provisioning
 The current development machine has the reviewed case under private/evergreen. Do not commit, serve or put that directory in any frontend build. On another host securely restore the reviewed runtime files listed in [the operations guide](docs/evergreen.md) to the backend only. Without that mount, case access fails closed. Never substitute the old sample records.
@@ -21,4 +21,8 @@ For local password recovery, read the matching .dev/*.mail file. Production requ
 
 With a provisioned server running and Playwright plus Chromium installed, use python3 tests/e2e/account.py and python3 tests/e2e/notebook.py. The complete investigation replay uses private materials and is excluded from version control.
 
-The historical demo/ directory and GitHub Pages branch contain the earlier four-task practice edition. GitHub Pages cannot run the API, authorization or server-side evaluation. Do not use scripts/demo to deploy the full game.
+## GitHub Pages
+
+[Open the browser edition](https://gehad77.github.io/Game-data-analysis/ar.html). Choose the original evergreen_player.zip or evergreen.sqlite on your device. The database stays on the device. Browser storage is local to each browser profile. This edition supports SQL, Python, both modes and report export. It validates completeness only. Official scoring and account sync require the authenticated application. The older four-mission sample is under practice/.
+
+After scripts/setup, run node browser-site/build.mjs /tmp/evergreen-site from apps/web with a fresh output directory. Serve the output over HTTPS or localhost. Publish only that directory to gh-pages. Do not publish private material.

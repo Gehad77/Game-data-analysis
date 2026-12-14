@@ -1,3 +1,4 @@
+import { browserEdition } from "./work-tools";
 import { useState } from "react";
 import { useLocale } from "./locale";
 import { api, refs, type GridData, csv, type Draft } from "./work-tools";
@@ -206,7 +207,13 @@ export default function Question({
         />
       </label>
       <button className="accent" disabled={pending} onClick={check}>
-        {ar ? "تحقّق من النتيجة" : "Submit finding"}
+        {browserEdition
+          ? ar
+            ? "حفظ الإجابة والمتابعة"
+            : "Save and continue"
+          : ar
+            ? "تحقّق من النتيجة"
+            : "Submit finding"}
       </button>
       {feedback && (
         <p role="alert">
