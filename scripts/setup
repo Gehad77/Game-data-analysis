@@ -8,3 +8,4 @@ uv pip sync apps/api/requirements.txt
 docker compose up -d --wait
 .venv/bin/alembic upgrade head
 (cd apps/web && npm ci --cache /tmp/npm --no-audit)
+scripts/python-runtime

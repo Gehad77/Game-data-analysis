@@ -7,3 +7,6 @@ __pycache__/
 *.log
 private/
 .dev/
+evergreen*.zip
+*.sqlite*
+apps/web/public/python-runtime/

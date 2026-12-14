@@ -17,7 +17,6 @@ const labels:Record<string,string>={
  "Review investigation":"مراجعة التحقيق","Open case":"فتح القضية","Replay intro":"إعادة المقدّمة","Skip intro":"تخطّي المقدّمة",
  "Annual reports":"التقارير السنوية","Back":"السابق","Continue":"متابعة","Open investigation":"فتح ملف التحقيق",
  "MISSION 01 · FINANCIAL REVIEW":"المهمّة الأولى · المراجعة المالية","Understand the Hospital":"تعرّف على المستشفى",
- "Evergreen reports five profitable years. Review the board’s figures against Olivia Bennett’s unresolved EGP 12,840,000 discrepancy.":"أعلن إيفرغرين تحقيق أرباح لخمس سنوات متتالية. راجع أرقام المجلس في ضوء الفارق الذي اكتشفته أوليفيا بينيت، وقدره ١٢٬٨٤٠٬٠٠٠ جنيه مصري.",
  "FIN-01 · Evergreen annual reports · EGP":"المستند المالي ٠١ · تقارير إيفرغرين السنوية بالجنيه المصري",
  "Year":"السنة","Revenue":"الإيرادات","Expenses":"المصروفات","Reported profit":"الربح المُعلَن",
  "✓ FINDING SAVED":"✓ تم حفظ النتيجة","INVESTIGATOR’S FINDING":"استنتاج المحقّق","Total reported profit over five years (EGP)":"إجمالي الأرباح المُعلنة خلال السنوات الخمس بالجنيه المصري",

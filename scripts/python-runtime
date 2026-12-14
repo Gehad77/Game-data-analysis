@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Prepare the pinned notebook runtime. Verify downloaded wheels before serving."""
+import hashlib
+import json
+from pathlib import Path
+from shutil import copyfile
+from urllib.request import urlopen
+
+web = Path(__file__).resolve().parents[1] / "apps/web"
+src = web / "node_modules/pyodide"
+out = web / "public/python-runtime"
+out.mkdir(parents=True, exist_ok=True)
+lock = json.loads((src / "pyodide-lock.json").read_text())
+files = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
+for name in files:
+    copyfile(src/name, out/name)
+
+
+def install(name):
+    spec = lock["packages"][name]
+    for dep in spec["depends"]:
+        install(dep)
+    filename = spec["file_name"]
+    dest = out/filename
+    if filename in files:
+        return
+    if not dest.exists() or hashlib.sha256(dest.read_bytes()).hexdigest() != spec["sha256"]:
+        url = f'https://cdn.jsdelivr.net/pyodide/v{lock["info"]["version"]}/full/{filename}'
+        with urlopen(url, timeout=90) as response:
+            wheel = response.read()
+        if hashlib.sha256(wheel).hexdigest() != spec["sha256"]:
+            raise ValueError(filename)
+        dest.write_bytes(wheel)
+    files.append(filename)
+
+
+install("pandas")
+(out/"assets.json").write_text(json.dumps(files))

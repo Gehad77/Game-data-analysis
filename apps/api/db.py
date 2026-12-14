@@ -34,3 +34,14 @@ class Progress(Base):
     case_id: Mapped[str] = mapped_column(primary_key=True)
     completed: Mapped[int] = mapped_column(default=0)
     __table_args__ = (CheckConstraint("completed >= 0"),)
+
+
+class Investigation(Base):
+    __tablename__ = "investigations"
+    player: Mapped[int] = mapped_column(ForeignKey("players.id",ondelete="CASCADE"), primary_key=True)
+    mode: Mapped[str] = mapped_column(primary_key=True)
+    completed: Mapped[int] = mapped_column(default=0)
+    workspace: Mapped[str] = mapped_column(default="{}")
+    submissions: Mapped[str] = mapped_column(default="[]")
+    __table_args__ = (CheckConstraint("mode in ('guided','open')"),
+                      CheckConstraint("completed between 0 and 10"))

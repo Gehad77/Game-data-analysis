@@ -22,3 +22,20 @@ Arabic is the default. The language buttons switch the UI and case together and 
 
 ## Missions 2–4 · practice release
 Added services/data-generator/review.py, shared lab and review components, SQL worker, authenticated mission routes and browser-local demo progress. Added hints, previews, CSV downloads, annual chart and tests. Checked annual totals, access order, rejected findings, SQL-derived submissions, phone layout, language switching and reload. The 24-row raw training export is illustrative. It does not cover the full case generator, isolated PostgreSQL SQL service, Python notebooks or subsequent chapters. The static edition checks public practice answers locally. The API enforces separate authenticated progression.
+
+## Evergreen · real database and two modes
+
+The authenticated app now supersedes the four-mission practice flow. Files include apps/api/investigation.py and casework.py, an Alembic investigation migration, the web workspace, guide, notebook, evidence archive, report components, runtime and inspection scripts, and tests. See docs/evergreen.md.
+
+The SQLite file extracted from the player ZIP passed integrity checks. Verified departments 24, employees 642, transactions 300000, confirmations 300000, adjustments 30000, review events 369313, documents 16 and annual reports 5. Total 1000000. Executed the supplied reference SQL privately and independently verified every annual amount using integer piasters. Confirmations and adjustments have unique transaction references. Adjustments and residual gaps can coexist. No migration of the case to PostgreSQL was needed.
+
+Current-machine checks passed:
+- Alembic schema check and optimized Next build.
+- Ten pytest cases with private mount, including actual pagination, result limits, authorization, SQLite timeout and user/mode isolation. One Starlette test client deprecation warning.
+- Chromium account persistence and mobile width test, real pandas DataFrame rendering, cancellation, restart and saved output recovery.
+- Private browser replay using supplied records from registration through report in Open and Guided. The guided run submitted nine findings and the tenth report, with reload after question three. Both modes rejected an incomplete evidence chain before accepting a supported verdict. Fixed a disabled submit button after question nine. The private replay and answer key stay outside Git.
+
+Outstanding limitations:
+- A running full-stack deployment with the private backend mount is needed. The historical public Pages demo does not run this version. CI without private data skips the real database test. Do not publish the developer ZIP, private generator, reference script or answers.
+- Structured grading checks monetary values, dates, references, interpretations and report consistency. Free-form prose is not independently fact-checked. Client Python output is not attested. Additional review is needed for high-stakes scoring.
+- The board is a labeled link editor and the timeline is document-based. No freeform spatial canvas. SQL and CSV pages are bounded. The notebook receives paginated results, not a full database copy. Production hardening, backup provisioning, deployment, and multi-device edit conflict handling remain.

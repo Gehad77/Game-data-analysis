@@ -1,4 +1,6 @@
 import hashlib
+import sqlite3
+from functools import lru_cache
 import json
 import os
 import secrets
@@ -15,6 +17,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .investigation import load_reviewed
+from . import casework as work
 from .db import engine, Progress, Token, User
 
 app = FastAPI(title="Data Detective", version="1.0")
@@ -154,71 +158,85 @@ def reset(body: Reset, db: Session = Depends(database)):
     return {"ok": True}
 
 
-opening = json.loads(Path("cases/case-001/public/opening.json").read_text())
+# Both modes use exactly the same player-only database, independent of progression.
 
 
-class Finding(BaseModel):
-    profit: int = Field(ge=0, le=10**12)
-    interpretation: str = Field(max_length=32)
+@lru_cache(maxsize=1)
+def case_reader():
+    try:
+        return load_reviewed()
+    except (OSError, KeyError, ValueError, sqlite3.Error):
+        raise HTTPException(503, "Verified Evergreen database unavailable")
 
 
-@app.get("/api/v1/cases/CASE_001")
-def briefing(user: User = Depends(current)):
-    return opening
+class CaseQuery(BaseModel):
+    sql: str = Field(min_length=1, max_length=16000)
+    page: int = Field(default=0, ge=0, lt=1000000)
+    size: int = Field(default=50, ge=1, le=200)
 
 
-@app.post("/api/v1/missions/CASE_001_01/submit")
-def submit_financial_review(body: Finding, user: User = Depends(current),
-                            db: Session = Depends(database)):
-    total = sum(row[3] for row in opening["reports"])
-    if body.profit != total:
-        return {"accepted": False, "feedback": "Check the reported profit for all five years in EGP."}
-    if body.interpretation != "independent":
-        return {"accepted": False, "feedback": "Consider what an annual summary can establish without underlying records."}
-    progress = db.get(Progress, (user.id, case["id"]), with_for_update=True)
-    progress.completed = max(progress.completed, 1)
+@app.get("/api/v1/sql/schema")
+def case_schema(user: User = Depends(current)):
+    return case_reader().schema
+
+
+def run_case_query(user,operation):
+    key = f"case-query:{user.id}"
+    count,_ = cache.pipeline().incr(key).expire(key,60,nx=True).execute()
+    if count>60:
+        raise HTTPException(429,"Query rate exceeded")
+    try:
+        return operation(case_reader())
+    except (sqlite3.Error, ValueError, MemoryError) as error:
+        if str(error)=="interrupted":
+            raise HTTPException(408,"Query timed out")
+        raise HTTPException(400,"Check table names, query syntax and result size")
+
+
+@app.get("/api/v1/sql/preview/{table}")
+def preview(table:str, page:int=0, size:int=50, user:User=Depends(current)):
+    return run_case_query(user,lambda reader: reader.preview(table,page,size))
+
+
+@app.post("/api/v1/sql/execute")
+def execute(body:CaseQuery, user:User=Depends(current)):
+    return run_case_query(user,lambda reader: reader.query(body.sql,body.page,body.size))
+
+
+
+@app.get("/api/v1/investigation/{mode}")
+def investigation(mode: work.Mode,user: User=Depends(current),db:Session=Depends(database)):
+    case_reader()
+    record=work.session(db,user,mode)
+    result=work.state(record)
     db.commit()
-    return {"accepted": True, "feedback": "Finding saved. The annual totals balance, but the discrepancy remains unexplained."}
+    return result
 
 
-review = json.loads(Path("cases/case-001/public/review.json").read_text())
-
-
-class Analysis(BaseModel):
-    values: list[int] = Field(min_length=2, max_length=5)
-    conclusion: str = Field(max_length=32)
-
-
-def review_access(number, user, db, lock=False):
-    if number not in (2, 3, 4):
-        raise HTTPException(404, "Unknown mission")
-    progress = db.get(Progress, (user.id, case["id"]), with_for_update=lock)
-    if progress.completed < number-1:
-        raise HTTPException(403, "Locked")
-    return progress
-
-
-@app.get("/api/v1/missions/CASE_001_0{number}")
-def review_data(number: int, user: User = Depends(current), db: Session = Depends(database)):
-    review_access(number, user, db)
-    names = ["raw"] if number == 2 else ["ledger","bank"]
-    return {name: review[name] for name in names}
-
-
-@app.post("/api/v1/missions/CASE_001_0{number}/submit")
-def review_submit(number: int, body: Analysis, user: User = Depends(current),
-                  db: Session = Depends(database)):
-    progress = review_access(number, user, db, True)
-    raw = review["raw"]
-    bank = {row["ref"]: row["confirmed"] for row in review["bank"]}
-    gaps = [(int(row["posted"][:4]), row["amount"]-bank[row["ref"]]) for row in review["ledger"]]
-    expected, interpretation = {
-        2: ([len({r["ref"].strip().upper() for r in raw}), sum(not r["note"] for r in raw)], "retain"),
-        3: ([sum(d != 0 for _,d in gaps), sum(d for _,d in gaps)], "verify"),
-        4: ([sum(d for y,d in gaps if y == year) for year in range(2021,2026)], "earlier")
-    }[number]
-    if body.values != expected or body.conclusion != interpretation:
-        return {"accepted":False}
-    progress.completed = max(progress.completed, number)
+@app.put("/api/v1/investigation/{mode}")
+def persist(mode: work.Mode,body:dict,user:User=Depends(current),db:Session=Depends(database)):
+    payload=json.dumps(body,ensure_ascii=False,allow_nan=False)
+    if len(payload.encode())>3_000_000:
+        raise HTTPException(413,"Workspace too large")
+    record=work.session(db,user,mode)
+    record.workspace=payload
     db.commit()
-    return {"accepted":True}
+    return {"saved":True}
+
+
+@app.post("/api/v1/investigation/{mode}/finding")
+def finding(mode:work.Mode,body:work.Finding,user:User=Depends(current),db:Session=Depends(database)):
+    return work.submit(db,work.session(db,user,mode),body)
+
+
+@app.post("/api/v1/investigation/{mode}/report")
+def verdict(mode:work.Mode,body:work.Verdict,user:User=Depends(current),db:Session=Depends(database)):
+    return work.grade(db,work.session(db,user,mode),body,
+                      lambda sql:run_case_query(user,lambda reader:reader.query(sql,0,200,required=("transactions","confirmations","adjustments"))))
+
+
+@app.get("/api/v1/archive")
+def archive(user: User=Depends(current)):
+    rows=case_reader().query("SELECT reference,event_date,source,body FROM documents ORDER BY event_date")["rows"]
+    translations=work.private("translations")
+    return [row+translations.get(row[0],row[2:]) for row in rows]

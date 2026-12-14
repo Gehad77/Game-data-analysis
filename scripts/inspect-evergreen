@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Inspect without importing developer code, unpacking arbitrary paths or authorizing play."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+from zipfile import ZipFile
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from apps.api.investigation import EXPECTED, ROOT, inspect, validate
+
+if len(sys.argv)!=3:
+    sys.exit("Usage: scripts/inspect-evergreen evergreen_player.zip evergreen_developer.zip")
+ROOT.mkdir(mode=0o700,parents=True,exist_ok=True)
+with ZipFile(sys.argv[1]) as player, ZipFile(sys.argv[2]) as developer:
+    names = [n for n in player.namelist() if Path(n).name=="evergreen.sqlite"]
+    if len(names)!=1 or player.getinfo(names[0]).file_size>2_000_000_000:
+        sys.exit("Expected a single standalone player database of at most 2 GB")
+    if any(n.endswith(("-wal","-journal")) for n in player.namelist()):
+        sys.exit("Supply a checkpointed standalone database")
+    with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+        path = Path(tmp)/"evergreen.sqlite"
+        with player.open(names[0]) as src, path.open("xb") as dest:
+            shutil.copyfileobj(src,dest)
+        schema=inspect(path)
+        report={"schema":schema,"player":player.namelist(),"developer":developer.namelist()}
+        (ROOT/"inspection.json").write_text(json.dumps(report,indent=2))
+        print({name:t["count"] for name,t in schema.items()})
+        mapping={key:name for key,count in EXPECTED.items() for name,t in schema.items() if t["count"]==count and (count!=300000 or key[:-1] in name.lower())}
+        validate(schema,mapping)
+        with path.open("rb") as stream:
+            digest=hashlib.file_digest(stream,"sha256").hexdigest()
+        target=ROOT/"evergreen.sqlite"
+        if target.exists():
+            sys.exit("A staged database already exists. Review inspection.json before replacing it.")
+        path.rename(target)
+        target.chmod(0o400)
+        (ROOT/"candidate.json").write_text(json.dumps(dict(sha256=digest,mapping=mapping),indent=2))
+        print("Staged only. Check semantic mappings and private reference analysis before activation.")

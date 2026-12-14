@@ -83,3 +83,26 @@ th{background:#0b0f17;color:#bcc5d6}
 .trend{margin-top:20px}
 .trend div{display:grid;grid-template-columns:4ch 1fr 10ch;gap:12px;align-items:center;margin:9px 0;font-variant-numeric:tabular-nums}
 .trend i{height:12px;border-radius:3px;background:linear-gradient(90deg,#6542ba,#b69cff)}
+.casework{margin:24px 0 60px;overflow-wrap:anywhere}
+.casework :is(button,summary){min-height:44px;cursor:pointer}
+.casework button{border:1px solid #45415e;background:#191d2a;border-radius:8px;padding:10px 14px;text-align:start}
+.casework button:disabled{opacity:.45;cursor:default}
+.casework .accent,.casework button[aria-pressed=true]{background:#643bc1;color:white}
+.casework :is(.task,details){padding:18px;border-radius:12px;background:#141b28;border:1px solid #343748;margin:12px 0;min-width:0}
+.casework summary{padding-block:10px;color:#c4aeff}
+.casework p{font-size:16px;line-height:1.8;margin-block:14px}
+.casework h3{font-size:21px;line-height:1.5;letter-spacing:normal}
+.casework textarea,.casework select{background:#090f1a;border:1px solid #45465e;display:block;width:100%;min-height:48px;padding:12px;border-radius:8px;margin-block:14px;color:#d7e5ff}
+.casework textarea{min-height:115px;font:15px/1.65 monospace}
+.casework pre,.casework code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#98e7d9;padding:10px;max-height:260px;overflow:auto}
+.casework .ledger{max-height:410px;margin-bottom:16px}
+.casework td{max-width:340px;white-space:pre-wrap}
+.casework th{position:sticky;top:0;background:#1b2541}
+.casework .choices,.casework .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px;align-items:start}
+.casework .split{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}
+.casework .choices button{padding:32px;line-height:1.8}
+.choices strong{display:block;font-size:24px;color:#bda2ff}
+.edge,.event{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.edge b{padding:14px;background:#343153;border-radius:8px}
+.casework .event{border-inline-start:4px solid #9970ef}
+@media(max-width:850px){.casework .choices,.casework .split{display:flex;flex-direction:column}.casework .split>*{width:100%}.casework .split>.task{order:-1}.casework .task{padding:12px}}

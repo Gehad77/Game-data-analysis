@@ -18,23 +18,17 @@ with sync_playwright() as playwright:
         page.get_by_role("button", name=action).click()
         page.get_by_text(email).wait_for()
         page.get_by_text("The Silent Millions").wait_for()
-        if action == "Create account":
-            page.get_by_text("Open case", exact=True).click()
-            for _ in range(5):
-                page.get_by_text("Continue", exact=True).click()
-            page.get_by_text("Open investigation").click()
-            page.locator("input[name=profit]").fill("95000000")
-            page.locator("select").select_option("independent")
-            page.get_by_text("Submit finding").click()
-            page.get_by_text("✓ FINDING SAVED").wait_for()
-            page.reload()
-            page.get_by_text("✓ FINDING SAVED").wait_for()
-            page.set_viewport_size({"width":390,"height":844})
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            page.get_by_text("Replay intro").click()
-            page.get_by_text("Skip intro").click()
+        page.get_by_text("Open case",exact=True).click()
+        page.get_by_text("Open investigation",exact=True).click()
+        page.get_by_role("button",name="Notes",exact=True).click()
+        notes=page.locator('[aria-label=Notes]')
+        if action=="Create account":
+            notes.fill("case notes")
+            page.get_by_text("✓ Saved",exact=True).wait_for()
         else:
-            page.get_by_text("1 of 9 missions complete").wait_for()
+            assert notes.input_value()=="case notes"
+        page.set_viewport_size({"width":390,"height":844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_text("Sign out").click()
         page.wait_for_url("**/login")
     page.set_viewport_size({"width":390,"height":844})
